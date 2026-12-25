@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amnuay Silpa School – 360° Campus Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12163a;--panel:rgba(18,22,58,.8);--text:#f4f2ff;--muted:#b9b6d8;--accent:#ffb81c;--teal:#35c2b0;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#12163a}}
+:root[data-theme="dark"]{--ink:#12163a}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;cursor:grab;touch-action:none}
+#stage.drag{cursor:grabbing}
+#stage canvas{display:block}
+#fade{position:fixed;inset:0;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .22s}
+#fade.on{opacity:1}
+.panel{background:var(--panel);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:14px}
+#info{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top,0px));max-width:min(360px,calc(100vw - 150px));padding:14px 16px}
+#info small{color:var(--accent);font-weight:600;font-size:13px}
+#info h2{margin:2px 0 6px;font-size:26px;font-weight:800;line-height:1.1}
+#info p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+#ctl{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+button{font:inherit;color:var(--text);cursor:pointer}
+.cb{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;text-align:left}
+.cb:hover,.cb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#badge{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));padding:7px 14px;font-size:13px;color:var(--muted);white-space:nowrap;max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){#badge{display:none}}
+#map{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:150px;height:150px;padding:6px}
+#map svg{width:100%;height:100%;display:block}
+#map .dot{cursor:pointer;fill:#6a6fa8;stroke:#12163a;stroke-width:1.5}
+#map .dot.cur{fill:var(--accent)}
+#map line{stroke:rgba(255,255,255,.28);stroke-width:1.5}
+#bar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:0 14px;overflow-x:auto}
+.chip{flex:none;background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600}
+.chip[aria-current="true"]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.hs{position:fixed;left:0;top:0;display:none;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;will-change:transform}
+.hs .ar{width:52px;height:52px;border-radius:50%;background:rgba(18,22,58,.72);border:3px solid var(--accent);display:grid;place-items:center;transition:transform .15s}
+.hs:hover .ar,.hs:focus-visible .ar{transform:scale(1.15);background:var(--accent)}
+.hs:hover svg path,.hs:focus-visible svg path{stroke:var(--ink)}
+.hs svg{width:26px;height:26px}
+.hs span{background:var(--panel);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,12,36,.82);padding:20px;z-index:5}
+.ov[hidden]{display:none}
+.card{max-width:520px;padding:28px;max-height:86vh;overflow:auto}
+.card h1{margin:0 0 4px;font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1.05}
+.card .addr{color:var(--accent);font-weight:600;margin:0 0 16px}
+.card p,.card li{color:var(--muted);line-height:1.55;font-size:15px}
+.card ol{padding-left:20px}
+.go{margin-top:12px;background:var(--accent);color:var(--ink);border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:800}
+code{background:rgba(255,255,255,.1);border-radius:5px;padding:1px 5px;color:var(--text)}
+@media(max-width:560px){#map{width:110px;height:110px}#info h2{font-size:21px}#info p{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="fade"></div>
+
+<div id="info" class="panel"><small>Amnuay Silpa School · Phaya Thai Rd</small><h2 id="t"></h2><p id="d"></p></div>
+<div id="badge" class="panel" hidden>Placeholder view. Add your own 360° photo →</div>
+
+<div id="ctl">
+  <button class="cb" id="auto" aria-pressed="false">Auto-rotate</button>
+  <button class="cb" id="up">Use my 360° photo</button>
+  <button class="cb" id="fs">Full screen</button>
+  <button class="cb" id="hp">Help</button>
+  <input type="file" id="file" accept="image/*" hidden>
+</div>
+
+<div id="map" class="panel" aria-label="School map"></div>
+<nav id="bar" aria-label="Facilities"></nav>
+
+<div id="welcome" class="ov"><div class="card panel">
+  <h1>Amnuay Silpa School</h1>
+  <p class="addr">Phaya Thai Road, Bangkok</p>
+  <p>Walk through our campus in 360°. Drag to look around, scroll or pinch to zoom, and click the glowing arrows to move to the next room, just like Street View.</p>
+  <button class="go" id="start">Start the tour</button>
+</div></div>
+
+<div id="help" class="ov" hidden><div class="card panel">
+  <h1 style="font-size:28px">How to use your own photos</h1>
+  <ol>
+    <li>Take a 360° photo of a room (a 360 camera, or the Google Street View app’s “Photo Sphere” mode on a phone).</li>
+    <li>Open the room in this tour and press <code>Use my 360° photo</code>, then choose the image file.</li>
+    <li>Photos added this way last until you refresh the page. To make them permanent, put them in the code. Ask Claude for the step-by-step guide.</li>
+  </ol>
+  <p>Controls: drag to look, mouse wheel or pinch to zoom, arrow keys to turn, <code>+</code> and <code>−</code> to zoom.</p>
+  <button class="go" id="closeHelp">Got it</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== 1. YOUR ROOMS — edit names, descriptions and links here =====
+   pal: sky/ceiling, horizon, floor near, floor far, wall, line colour
+   map: position on the minimap (0–100)
+   src: path to a real 360° photo, e.g. 'images/hall.jpg' (optional)
+   links: arrows to other rooms. yaw = compass direction of the arrow (0–360) */
+const SCENES=[
+ {id:'gate',name:'Front Gate & Courtyard',type:'court',map:[50,90],pal:['#5fa8e6','#cfe8fb','#b9b4a6','#8c8678','#c9753f','#ffffff'],
+  desc:'Add a short description of the front gate and courtyard here.',links:[{to:'hall',yaw:180}]},
+ {id:'hall',name:'Main Hall',type:'hall',map:[50,64],pal:['#2a2f66','#5a5f9e','#a77b4a','#6d4b28','#d9d3c2','#c9a36b'],
+  desc:'Add a short description of the Main Hall here: assemblies, performances, ceremonies.',
+  links:[{to:'gate',yaw:0},{to:'classroom',yaw:270},{to:'library',yaw:90},{to:'gym',yaw:180}]},
+ {id:'classroom',name:'Classroom',type:'class',map:[18,46],pal:['#e8e6dd','#f6f3ea','#b9ab8e','#8b7c5c','#e9efe0','#a08e68'],
+  desc:'Add a short description of a typical classroom here.',links:[{to:'hall',yaw:90}]},
+ {id:'library',name:'Library',type:'library',map:[82,46],pal:['#4a3426','#7a5a40','#7b5535','#4a301c','#6a4a33','#3a2616'],
+  desc:'Add a short description of the Library here: opening hours, collections, study areas.',links:[{to:'hall',yaw:270}]},
+ {id:'gym',name:'Gym',type:'gym',map:[50,34],pal:['#7f8aa3','#c3cad8','#d58a3c','#a8641f','#cfd5e2','#ffffff'],
+  desc:'Add a short description of the Gym here: sports, PE classes, indoor courts.',links:[{to:'hall',yaw:0},{to:'pool',yaw:180}]},
+ {id:'pool',name:'Swimming Pool',type:'pool',map:[50,12],pal:['#9fd3ef','#e6f6fd','#34b4d6','#0f6f96','#e9f1f4','#ffffff'],
+  desc:'Add a short description of the Swimming Pool here: lanes, lessons, swim team.',links:[{to:'gym',yaw:0}]}
+];
+
+/* ===== 2. Placeholder panoramas (drawn by code so the site works before you have photos) ===== */
+function rng(seed){return()=>(seed=(seed*16807)%2147483647)/2147483647}
+function paint(s){
+ const W=2048,H=1024,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),P=s.pal,r=rng(s.id.length*97+13),F=W/2;
+ let q=g.createLinearGradient(0,0,0,H/2);q.addColorStop(0,P[0]);q.addColorStop(1,P[1]);g.fillStyle=q;g.fillRect(0,0,W,H/2);
+ q=g.createLinearGradient(0,H/2,0,H);q.addColorStop(0,P[2]);q.addColorStop(1,P[3]);g.fillStyle=q;g.fillRect(0,H/2,W,H/2);
+ g.fillStyle=P[4];g.fillRect(0,H*.3,W,H*.2);
+ g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=3;
+ for(let i=0;i<24;i++){g.beginPath();g.moveTo(i*W/24,H*.3);g.lineTo(i*W/24,H*.5);g.stroke()}
+ g.strokeStyle=P[5];g.globalAlpha=.55;g.lineWidth=5;
+ for(let i=0;i<16;i++){g.beginPath();g.moveTo(i*W/16,H/2);g.lineTo(i*W/16,H);g.stroke()}
+ g.globalAlpha=1;
+ const R=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},t=s.type;
+ if(t==='hall'){R(F-260,H*.34,520,H*.16,'#3b2a55');R(F-260,H*.34,90,H*.16,'#a3263b');R(F+170,H*.34,90,H*.16,'#a3263b');
+  for(let y=0;y<4;y++)for(let x=-6;x<=6;x++)R(F+x*70-18+y*8,H*.56+y*52,36,26,'#5a3a6e')}
+ if(t==='class'){R(F-230,H*.32,460,H*.12,'#27493a');R(F-230,H*.44,460,8,'#caa',0);
+  for(const u of[.12,.3,.7,.88])R(u*W-70,H*.32,140,H*.14,'#cfe8ff');
+  for(let y=0;y<3;y++)for(let x=-4;x<=4;x++)R(F+x*95-30,H*.56+y*70,60,34,'#8a6b3d')}
+ if(t==='library'){for(let x=0;x<W;x+=130){R(x+6,H*.2,110,H*.3,'#3a2616');
+   for(let y=0;y<4;y++){let bx=x+10;while(bx<x+108){const w=5+r()*9;R(bx,H*.21+y*H*.07,w,H*.06,`hsl(${r()*360|0},45%,${35+r()*20|0}%)`);bx+=w+1}}}
+  for(const u of[.5,.25,.75,0])R(u*W-90,H*.58,180,50,'#a98458')}
+ if(t==='gym'){R(F-70,H*.28,140,90,'#fff');R(F-30,H*.28+50,60,40,'#ff6a2b');
+  g.strokeStyle='#fff';g.lineWidth=8;g.beginPath();g.ellipse(F,H*.74,230,70,0,0,7);g.stroke();
+  for(const u of[.12,.88])R(u*W-60,H*.34,120,H*.14,'#9fb8d6')}
+ if(t==='pool'){g.globalAlpha=.5;g.lineWidth=10;for(let i=0;i<16;i++){g.strokeStyle=i%2?'#ff5a4e':'#fff';g.beginPath();g.moveTo(i*W/16+W/32,H/2);g.lineTo(i*W/16+W/32,H);g.stroke()}
+  g.globalAlpha=1;for(const u of[.1,.3,.5,.7,.9])R(u*W-80,H*.33,160,H*.13,'#bfe4f5')}
+ if(t==='court'){R(F-380,H*.22,760,H*.28,'#c9753f');R(F-380,H*.2,760,18,'#8e4a23');
+  for(let y=0;y<2;y++)for(let x=-5;x<=5;x++)R(F+x*66-18,H*.27+y*H*.1,36,H*.06,'#fbe9a8');
+  R(F+470,H*.12,10,H*.38,'#eee');R(F+480,H*.12,70,40,'#2a52be')}
+ g.fillStyle='rgba(255,255,255,.92)';g.textAlign='center';
+ for(const u of[0,.25,.5,.75,1]){g.font='800 70px sans-serif';g.fillText(s.name,u*W,H*.17);
+  g.font='600 30px sans-serif';g.fillText('Placeholder view: add your 360° photo',u*W,H*.17+46)}
+ const tx=new THREE.CanvasTexture(c);return tx}
+
+/* ===== 3. Viewer ===== */
+const $=s=>document.querySelector(s),by={};SCENES.forEach(s=>by[s.id]=s);
+const stage=$('#stage'),ren=new THREE.WebGLRenderer({antialias:true});stage.appendChild(ren.domElement);
+const cam=new THREE.PerspectiveCamera(75,1,.1,1100),scene=new THREE.Scene();
+const geo=new THREE.SphereGeometry(500,64,40);geo.scale(-1,1,1);
+const mat=new THREE.MeshBasicMaterial();scene.add(new THREE.Mesh(geo,mat));
+let lon=180,lat=0,fov=75,cur=null,auto=false,hsEls=[];
+function size(){ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const dir=(lo,la)=>{lo*=Math.PI/180;la*=Math.PI/180;return new THREE.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),Math.cos(la)*Math.sin(lo))};
+
+/* drag, pinch, wheel, keyboard */
+const ptr=new Map();let pd=0;
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);stage.classList.add('drag');auto&&setAuto(false)});
+stage.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
+ if(ptr.size===2){ptr.set(e.pointerId,e);const[a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pd)zoom((pd-d)*.15);pd=d;return}
+ const k=fov/75*.12;lon-=(e.clientX-p.clientX)*k;lat=Math.max(-85,Math.min(85,lat+(e.clientY-p.clientY)*k));ptr.set(e.pointerId,e)});
+const up=e=>{ptr.delete(e.pointerId);pd=0;if(!ptr.size)stage.classList.remove('drag')};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+function zoom(d){fov=Math.max(30,Math.min(100,fov+d));cam.fov=fov;cam.updateProjectionMatrix()}
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY*.04)},{passive:false});
+addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowLeft')lon-=4;else if(k==='ArrowRight')lon+=4;else if(k==='ArrowUp')lat=Math.min(85,lat+4);else if(k==='ArrowDown')lat=Math.max(-85,lat-4);else if(k==='+'||k==='=')zoom(-5);else if(k==='-')zoom(5)});
+
+/* ===== 4. Rooms, hotspots, minimap, navigation ===== */
+const bar=$('#bar'),mapEl=$('#map');
+SCENES.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=s.name;b.onclick=()=>go(s.id);s.chip=b;bar.appendChild(b)});
+let svg='<svg viewBox="0 0 100 100">';
+SCENES.forEach(s=>s.links.forEach(l=>{if(s.id<l.to)svg+=`<line x1="${s.map[0]}" y1="${s.map[1]}" x2="${by[l.to].map[0]}" y2="${by[l.to].map[1]}"/>`}));
+svg+='<g id="cone"><path d="M0 0 L-16 -26 A30 30 0 0 1 16 -26 Z" fill="rgba(255,184,28,.35)"/></g>';
+SCENES.forEach(s=>svg+=`<circle class="dot" data-id="${s.id}" cx="${s.map[0]}" cy="${s.map[1]}" r="6"><title>${s.name}</title></circle>`);
+mapEl.innerHTML=svg+'</svg>';
+mapEl.querySelectorAll('.dot').forEach(d=>d.onclick=()=>go(d.dataset.id));
+
+function tex(s){if(s.tex)return s.tex;s.tex=paint(s);
+ if(s.src)new THREE.TextureLoader().load(s.src,t=>{s.tex=t;s.custom=true;if(cur===s)show(s)},undefined,()=>{});return s.tex}
+function show(s){mat.map=tex(s);mat.needsUpdate=true;$('#badge').hidden=!!s.custom}
+function build(s){hsEls.forEach(h=>h.el.remove());hsEls=s.links.map(l=>{
+ const el=document.createElement('button');el.className='hs';
+ el.innerHTML='<div class="ar"><svg viewBox="0 0 24 24" fill="none"><path d="M5 15l7-7 7 7" stroke="#ffb81c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span></span>';
+ el.querySelector('span').textContent=by[l.to].name;el.onclick=()=>go(l.to);document.body.appendChild(el);
+ return{el,v:dir(l.yaw,-14).multiplyScalar(300)}})}
+function go(id,first){const s=by[id];if(s===cur)return;const fd=$('#fade');
+ const swap=()=>{cur=s;show(s);build(s);$('#t').textContent=s.name;$('#d').textContent=s.desc;lon=180;lat=0;fov=75;cam.fov=75;cam.updateProjectionMatrix();
+  SCENES.forEach(x=>{x.chip.setAttribute('aria-current',x===s);});
+  mapEl.querySelectorAll('.dot').forEach(d=>d.classList.toggle('cur',d.dataset.id===id));
+  $('#cone').setAttribute('transform',`translate(${s.map[0]} ${s.map[1]})`);s.chip.scrollIntoView({inline:'center',block:'nearest'});fd.classList.remove('on')};
+ if(first)swap();else{fd.classList.add('on');setTimeout(swap,230)}}
+
+/* ===== 5. Render loop ===== */
+const look=new THREE.Vector3(),fwd=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);if(auto)lon+=.12;
+ look.copy(dir(lon,lat));cam.lookAt(look);cam.getWorldDirection(fwd);ren.render(scene,cam);
+ hsEls.forEach(h=>{const n=h.v.clone().normalize();if(fwd.dot(n)<.25){h.el.style.display='none';return}
+  const p=h.v.clone().project(cam);h.el.style.display='flex';
+  h.el.style.transform=`translate(${(p.x*.5+.5)*innerWidth-26}px,${(-p.y*.5+.5)*innerHeight-26}px)`});
+ const c=$('#cone');if(cur)c.setAttribute('transform',`translate(${cur.map[0]} ${cur.map[1]}) rotate(${lon-180})`)}
+
+/* ===== 6. Buttons ===== */
+function setAuto(v){auto=v;$('#auto').setAttribute('aria-pressed',v)}
+$('#auto').onclick=()=>setAuto(!auto);
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#up').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);
+ new THREE.TextureLoader().load(u,t=>{cur.tex=t;cur.custom=true;show(cur)},undefined,()=>alert('That image could not be opened. Use a JPG or PNG 360° photo.'));e.target.value=''};
+$('#hp').onclick=()=>$('#help').hidden=false;$('#closeHelp').onclick=()=>$('#help').hidden=true;
+$('#start').onclick=()=>{$('#welcome').hidden=true;setAuto(true);setTimeout(()=>setAuto(false),4500)};
+go('gate',true);frame();
+</script>
+</body>
+</html>
