@@ -128,7 +128,7 @@ function hoop(k, x, z, dir, alongZ) {
 }
 // a full basketball court running north to south
 function court(k, x, z, w, d) {
-  k.box(x, 0, z, w + 2.4, 0.09, d + 4, '#8d87a3').box(x, 0.06, z, w, 0.06, d, '#b9b2c8')
+  k.box(x, 0, z, w + 2.4, 0.09, d + 4, '#7d66c4').box(x, 0.06, z, w, 0.06, d, '#c6c6d0')
   for (const s of [-1, 1]) {
     k.box(x, 0.1, z + s * (d / 2 - 2.9), 4.9, 0.05, 5.8, C.purple)
     ring(k, x, z + s * (d / 2 - 5.8), 1.8, 0.13, s > 0 ? 0 : Math.PI, Math.PI)
@@ -337,9 +337,14 @@ export function buildCampus() {
     k.box(-31, 0.2, 29, 20, 2.6, 0.3, C.green)
     for (let x = -38; x < -22; x += 4) k.box(x, 0.2, 31.4, 2.6, 1.3, 1.4, C.shade)
     // the stands, facing the field
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) k.box(-19.2 + i * 0.95, 0, -8 + j * 5, 0.95, 2.4 - i * 0.6, 4.7, HOUSE[j % 4])
-    k.box(-18, 4.6, 5, 5, 0.25, 32, C.wall)
-    for (const z of [-10, 0, 10, 20]) k.cyl(-15.9, 0, z, 0.12, 4.6, C.shade)
+    // four long blocks of benches in house colours, stairs between them, one flat white roof
+    ;[C.green, C.yellow, C.blue, C.red].forEach((c, j) => {
+      const z = -7 + j * 8
+      for (let i = 0; i < 5; i++) k.box(-20.1 + i * 0.95, 0, z, 0.95, 2.3 - i * 0.5, 7.9, C.shade).box(-20.2 + i * 0.95, 2.3 - i * 0.5, z, 0.5, 0.28, 6.7, c)
+    })
+    k.geo(new THREE.BoxGeometry(6, 0.2, 33.5).rotateZ(-0.07), '#ffffff', -18, 5.3, 5)
+    for (let z = -11; z < 22; z += 8) k.cyl(-15.5, 0, z, 0.1, 5.1, C.shade).box(-18, 5, z, 5.6, 0.14, 0.14, C.shade)
+    k.box(-18.6, 0, 23.7, 4, 4.4, 4, C.wall).pane(-16.55, 1.9, 23.7, 0.14, 1.4, 2.6) // the white booth at the end
   }
 
   /* ----- football field ----- */
@@ -425,7 +430,12 @@ export function buildCampus() {
   root.add(pgm)
 
   /* ----- astroturf and adventure playground ----- */
-  k.box(55.2, 0, -23, 20.4, 0.09, 30, '#58b368').box(55.2, 0, -47.7, 15, 0.09, 16.6, '#d9b98c')
+  // one carpet from the trees by the red roof, past the primary court, up to the secondary one
+  k.box(54.3, -0.04, -10, 24, 0.08, 92, '#54b04f')
+  // long jump: a red run-up between the hedge and the canopy, then the sandpit
+  k.box(44.4, 0.03, 8, 1.5, 0.05, 20, '#dc4b38').box(44.4, 0.07, 17.4, 1.5, 0.03, 0.18, C.line)
+  k.box(44.4, 0.02, 21.6, 3.2, 0.1, 7, C.wall).box(44.4, 0.05, 21.6, 2.8, 0.1, 6.6, '#ecd2a0')
+  k.box(41.9, 0, 11, 0.9, 1.7, 30, C.hedge)
   { // two timber towers joined by a rope bridge, a net to climb and a tyre swing
     for (const x of [51.8, 60.2]) {
       for (const a of [-1.2, 1.2]) for (const b of [-1.2, 1.2]) k.cyl(x + a, 0, -44 + b, 0.16, 4.6, C.wood2)
@@ -451,9 +461,9 @@ export function buildCampus() {
   {
     const l = new Kit()
     court(k, 56, 14, 15, 28)
-    for (let z = -4; z < 33; z += 6) for (const x of [47, 65]) l.cyl(x, 0, z, 0.22, 5, C.wall)
-    l.arch(56, 4.8, 14, 38, 19, 5, 'z', C.wall, 0.35)
-    for (let z = -4.6; z < 34; z += 6.2) l.arch(56, 4.8, z, 0.35, 19.5, 5.2, 'z', C.trim, 0.6)
+    for (let z = -4; z < 33; z += 6) for (const x of [46.8, 65.2]) l.cyl(x, 0, z, 0.24, 9.2, '#6d7285')
+    l.arch(56, 9, 14, 38, 19, 4.6, 'z', C.wall, 0.25)
+    for (let z = -4; z < 33; z += 6) l.arch(56, 8.7, z, 0.35, 18.8, 4.6, 'z', '#6d7285', 0.35) // steel ribs under the white cloth
     add('courts', l)
   }
 
@@ -482,12 +492,16 @@ export function buildCampus() {
     for (let y = 5; y < 16; y += 0.9) l.box(68.75, y, 36.1, 14, 0.12, 0.12, C.shade).box(61.1, y, 51, 0.12, 0.12, 28, C.shade)
     for (let i = 0; i <= 4; i++) l.box(61.8 + i * 3.5, 5, 36.1, 0.14, 11, 0.14, C.shade)
     for (let i = 0; i <= 7; i++) l.box(61.1, 5, 37 + i * 4, 0.14, 11, 0.14, C.shade)
-    // stretched fabric roof over the court, in three peaks
-    const g = new THREE.PlaneGeometry(14.6, 28, 10, 48).rotateX(-Math.PI / 2), v = g.attributes.position
-    for (let i = 0; i < v.count; i++) v.setY(i, 2.6 * (1 - Math.abs(Math.sin((v.getZ(i) / 28) * Math.PI * 3))) - 1.1 * Math.cos((v.getX(i) / 14.6) * Math.PI))
-    g.computeVertexNormals()
-    l.geo(g, '#dcd9e4', 54.2, 10.4, 50.5)
-    for (const z of [36.8, 45.8, 55.2, 64.2]) l.box(54.2, 10.2, z, 15.4, 0.22, 0.22, C.greyroof)
+    // three grey sails at roof height, edges pulled in so there are gaps between them
+    for (const z0 of [41.6, 50.8, 60]) {
+      const g = new THREE.PlaneGeometry(2, 2, 16, 12).rotateX(-Math.PI / 2), v = g.attributes.position
+      for (let i = 0; i < v.count; i++) {
+        const a = v.getX(i), b = v.getZ(i)
+        v.setXYZ(i, a * 7.5 * (1 - 0.1 * (1 - b * b)), 0.7 * (1 - b * b) - 1.5 * (1 - a * a), b * 4.6 * (1 - 0.24 * (1 - a * a)))
+      }
+      g.computeVertexNormals()
+      l.geo(g, '#b9b5bd', 54.2, 15.9, z0)
+    }
     add('tower', l)
     court(k, 54.2, 50, 13, 24)
     // covered area under the south side: open at ground level
@@ -706,7 +720,7 @@ export function buildCampus() {
     let dirty = false
     for (const id in lids) {
       const l = lids[id]
-      l.s.t = id === open || (id === 'hall' && open === 'canteen') || (id === 'pool' && open === 'gym') ? 1 : 0 // upstairs rooms lift off first
+      l.s.t = id === open || (id === 'hall' && open === 'canteen') || (id === 'pool' && open === 'gym') || (id === 'courts' && open === 'turf') ? 1 : 0 // upstairs rooms lift off first
       if (l.s.x !== l.s.t && Math.abs(l.s.x - l.s.t) < 1e-3 && Math.abs(l.s.v) < 1e-2) { l.s.jump(l.s.t); dirty = true } // landed: redraw its shadow in the right place
       const p = l.s.step(dt)
       l.group.position.y = still ? 0 : p * 16

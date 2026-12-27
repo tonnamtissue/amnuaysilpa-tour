@@ -101,11 +101,11 @@ export const STOPS = [
   {
     id: 'turf',
     pin: [55, 6, -34],
-    cam: { at: [55, 1, -31], d: 84, az: 0.06, pol: 0.5 },
+    cam: { at: [52, 1, -5], d: 132, az: -0.1, pol: 0.5 },
     name: { en: 'Astroturf', th: 'สนามหญ้าเทียม' },
     body: {
-      en: 'A small pitch of artificial grass, green all year. The adventure playground hides under the trees beside it.',
-      th: 'สนามหญ้าเทียมขนาดเล็ก เขียวตลอดทั้งปี ข้าง ๆ กันใต้ร่มไม้คือสนามเด็กเล่นผจญภัย',
+      en: 'One long carpet of artificial grass that runs right up to the basketball courts, with a red run-up and a sandpit for long jump. The adventure playground hides under the trees.',
+      th: 'พื้นหญ้าเทียมผืนยาวไปจนถึงสนามบาส มีลู่วิ่งสีแดงและบ่อทรายสำหรับกระโดดไกล ส่วนใต้ร่มไม้คือสนามเด็กเล่นผจญภัย',
     },
   },
   {
@@ -126,8 +126,8 @@ export const STOPS = [
     cam: { at: [54, 2, 59], d: 86, az: 0.42, pol: 0.62 },
     name: { en: 'Building 12', th: 'อาคาร 12' },
     body: {
-      en: 'The secondary building. It wraps around its own basketball court on three sides, with a stretched fabric roof above the game and a covered area at the back.',
-      th: 'อาคารเรียนมัธยม ล้อมรอบสนามบาสของตัวเองไว้สามด้าน มีหลังคาผ้าใบขึงอยู่เหนือสนาม และมีลานในร่มอยู่ด้านหลัง',
+      en: 'The secondary building. It wraps around its own basketball court on three sides, with three fabric sails above the game and a covered area at the back.',
+      th: 'อาคารเรียนมัธยม ล้อมรอบสนามบาสของตัวเองไว้สามด้าน มีหลังคาผ้าใบสามผืนขึงอยู่เหนือสนาม และมีลานในร่มอยู่ด้านหลัง',
     },
   },
   {
